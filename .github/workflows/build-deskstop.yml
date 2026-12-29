@@ -20,7 +20,7 @@ jobs:
       - name: Install headless X11 dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-glx libglu1-mesa libxcursor1 libxinerama1 libxrandr2 libxi6 zip
+          sudo apt-get install -y xvfb libgl1 libgl1-mesa-dri libglu1-mesa libxcursor1 libxinerama1 libxrandr2 libxi6 zip
 
       - name: Cache Godot 3.6.3 engine & templates
         id: cache-godot
