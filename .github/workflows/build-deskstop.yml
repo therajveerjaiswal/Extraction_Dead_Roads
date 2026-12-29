@@ -1,0 +1,89 @@
+name: Build Windows & Linux Setup Artifacts
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 3.6.3
+
+jobs:
+  build-desktop:
+    name: Build Windows & Linux
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install headless X11 dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-glx libglu1-mesa libxcursor1 libxinerama1 libxrandr2 libxi6 zip
+
+      - name: Cache Godot 3.6.3 engine & templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/godot-bin
+            ~/.local/share/godot/templates
+          key: godot-3.6.3-desktop-v1
+
+      - name: Download Godot 3.6.3 & export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/godot-bin ~/.local/share/godot/templates/3.6.3.stable
+          curl -fSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/3.6.3-stable/Godot_v3.6.3-stable_x11.64.zip"
+          unzip -o /tmp/godot.zip -d /tmp/godot-bin
+          chmod +x /tmp/godot-bin/Godot_v3.6.3-stable_x11.64
+          rm -f /tmp/godot.zip
+
+          curl -fSL -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/3.6.3-stable/Godot_v3.6.3-stable_export_templates.tpz"
+          unzip -o /tmp/templates.tpz -d /tmp/templates_raw
+          mv /tmp/templates_raw/templates/* ~/.local/share/godot/templates/3.6.3.stable/
+          rm -rf /tmp/templates.tpz /tmp/templates_raw
+
+      - name: Prepare templates and Linux preset
+        run: |
+          mkdir -p engine
+          touch engine/.gdignore
+          cp ~/.local/share/godot/templates/3.6.3.stable/windows_64_release.exe engine/windows_64_release.exe
+          if ! grep -q 'name="Linux/X11"' export_presets.cfg; then
+            printf '\n[preset.1]\n\nname="Linux/X11"\nplatform="Linux/X11"\nrunnable=true\ncustom_features=""\nexport_filter="all_resources"\ninclude_filter=""\nexclude_filter="engine/*,build/*,.github/*"\nexport_path="build/linux/ExtractionDeadRoads.x86_64"\nscript_export_mode=1\nscript_encryption_key=""\n\n[preset.1.options]\n\ncustom_template/debug=""\ncustom_template/release=""\nbinary_format/64_bits=true\nbinary_format/embed_pck=true\ntexture_format/bptc=false\ntexture_format/s3tc=true\ntexture_format/etc=false\ntexture_format/etc2=false\ntexture_format/no_bptc_fallbacks=true\n' >> export_presets.cfg
+          fi
+
+      - name: Import project assets
+        run: |
+          timeout 180 xvfb-run -a /tmp/godot-bin/Godot_v3.6.3-stable_x11.64 --path . --editor --quit || true
+          ls -la .import
+
+      - name: Export Windows Setup Package
+        run: |
+          mkdir -p build/windows
+          touch build/.gdignore
+          xvfb-run -a /tmp/godot-bin/Godot_v3.6.3-stable_x11.64 --no-window --path . --export "Windows Desktop" build/windows/ExtractionDeadRoads.exe
+          printf '@echo off\r\nset "DEST=%%LOCALAPPDATA%%\\ExtractionDeadRoads"\r\nif not exist "%%DEST%%" mkdir "%%DEST%%"\r\ncopy /Y "%%~dp0ExtractionDeadRoads.exe" "%%DEST%%\\ExtractionDeadRoads.exe" >nul\r\npowershell -NoProfile -Command "$s=(New-Object -COM WScript.Shell).CreateShortcut([Environment]::GetFolderPath(\x27Desktop\x27)+\x27\\Extraction Dead Roads.lnk\x27);$s.TargetPath=\x27%%DEST%%\\ExtractionDeadRoads.exe\x27;$s.WorkingDirectory=\x27%%DEST%%\x27;$s.Save()"\r\necho Installed to %%DEST%% and created Desktop shortcut.\r\npause\r\n' > build/windows/install_windows.bat
+          cd build/windows && zip -r ../ExtractionDeadRoads-Windows-Setup.zip ExtractionDeadRoads.exe install_windows.bat
+
+      - name: Export Linux Setup Package
+        run: |
+          mkdir -p build/linux
+          xvfb-run -a /tmp/godot-bin/Godot_v3.6.3-stable_x11.64 --no-window --path . --export "Linux/X11" build/linux/ExtractionDeadRoads.x86_64
+          chmod +x build/linux/ExtractionDeadRoads.x86_64
+          printf '#!/usr/bin/env bash\nset -e\nDEST="$HOME/.local/share/ExtractionDeadRoads"\nmkdir -p "$DEST" "$HOME/.local/share/applications"\ncp "$(dirname "$0")/ExtractionDeadRoads.x86_64" "$DEST/ExtractionDeadRoads.x86_64"\nchmod +x "$DEST/ExtractionDeadRoads.x86_64"\nprintf "[Desktop Entry]\\nType=Application\\nName=Extraction Dead Roads\\nExec=%s/ExtractionDeadRoads.x86_64\\nCategories=Game;\\n" "$DEST" > "$HOME/.local/share/applications/extraction-dead-roads.desktop"\necho "Installed to $DEST and added application launcher."\n' > build/linux/install_linux.sh
+          chmod +x build/linux/install_linux.sh
+          tar -czf build/ExtractionDeadRoads-Linux-Setup.tar.gz -C build/linux ExtractionDeadRoads.x86_64 install_linux.sh
+
+      - name: Upload Windows Setup Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExtractionDeadRoads-Windows-Setup
+          path: build/ExtractionDeadRoads-Windows-Setup.zip
+
+      - name: Upload Linux Setup Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExtractionDeadRoads-Linux-Setup
+          path: build/ExtractionDeadRoads-Linux-Setup.tar.gz
