@@ -1,0 +1,203 @@
+[gd_scene load_steps=10 format=2]
+
+[ext_resource path="res://scene/weapons/armed/rifle/rifle.gd" type="Script" id=1]
+[ext_resource path="res://scene/weapons/muzzle_flash.tscn" type="PackedScene" id=2]
+[ext_resource path="res://assets/models/weapons/ui/Rifle_B_UI.png" type="Texture" id=3]
+[ext_resource path="res://scene/weapons/armed/rifle/rifle_b/rifle_b_pickup.tscn" type="PackedScene" id=4]
+[ext_resource path="res://assets/models/weapons/rifle/Rifle.gltf" type="PackedScene" id=5]
+
+[sub_resource type="Animation" id=1]
+resource_name = "Equip"
+length = 0.25
+tracks/0/type = "value"
+tracks/0/path = NodePath("Root/Anchor:rotation_degrees")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0, 0.25 ),
+"transitions": PoolRealArray( 1, 1 ),
+"update": 0,
+"values": [ Vector3( -75, 0, 0 ), Vector3( 0, 0, 0 ) ]
+}
+tracks/1/type = "method"
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PoolRealArray( 0 ),
+"transitions": PoolRealArray( 1 ),
+"values": [ {
+"args": [  ],
+"method": "show_weapon"
+} ]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Root/Anchor/Body:rotation_degrees")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/keys = {
+"times": PoolRealArray( 0 ),
+"transitions": PoolRealArray( 1 ),
+"update": 0,
+"values": [ Vector3( 0, 0, 0 ) ]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Root/Anchor/Body:translation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/keys = {
+"times": PoolRealArray( 0 ),
+"transitions": PoolRealArray( 1 ),
+"update": 0,
+"values": [ Vector3( 0, 0, -0.5 ) ]
+}
+
+[sub_resource type="Animation" id=2]
+resource_name = "Fire"
+length = 0.5
+loop = true
+tracks/0/type = "value"
+tracks/0/path = NodePath("Root/Anchor/Body:rotation_degrees")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0, 0.1, 0.5 ),
+"transitions": PoolRealArray( 1, 1, 1 ),
+"update": 0,
+"values": [ Vector3( 0, 0, 0 ), Vector3( 4.5, 0, 0 ), Vector3( 0, 0, 0 ) ]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Root/Anchor/Body:translation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PoolRealArray( 0, 0.1, 0.5 ),
+"transitions": PoolRealArray( 1, 1, 1 ),
+"update": 0,
+"values": [ Vector3( 0, 0, -0.5 ), Vector3( 0, 0, -0.4500 ), Vector3( 0, 0, -0.5 ) ]
+}
+tracks/2/type = "method"
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/keys = {
+"times": PoolRealArray( 0.05 ),
+"transitions": PoolRealArray( 1 ),
+"values": [ {
+"args": [  ],
+"method": "fire_bullet"
+} ]
+}
+
+[sub_resource type="Animation" id=3]
+resource_name = "Reload"
+length = 0.8
+tracks/0/type = "value"
+tracks/0/path = NodePath("Root/Anchor/Body:rotation_degrees")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0, 0.2, 0.6, 0.8 ),
+"transitions": PoolRealArray( 1, 1, 1, 1 ),
+"update": 0,
+"values": [ Vector3( 0, 0, 0 ), Vector3( -35, 0, 20 ), Vector3( -35, 0, 20 ), Vector3( 0, 0, 0 ) ]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Root/Anchor/Body:translation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PoolRealArray( 0, 0.2, 0.6, 0.8 ),
+"transitions": PoolRealArray( 1, 1, 1, 1 ),
+"update": 0,
+"values": [ Vector3( 0, 0, -0.5 ), Vector3( 0, -0.12, -0.5 ), Vector3( 0, -0.12, -0.5 ), Vector3( 0, 0, -0.5 ) ]
+}
+
+[sub_resource type="Animation" id=4]
+resource_name = "Unequip"
+length = 0.25
+tracks/0/type = "value"
+tracks/0/path = NodePath("Root/Anchor:rotation_degrees")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0, 0.25 ),
+"transitions": PoolRealArray( 1, 1 ),
+"update": 0,
+"values": [ Vector3( 0, 0, 0 ), Vector3( -75, 0, 0 ) ]
+}
+tracks/1/type = "method"
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PoolRealArray( 0.25 ),
+"transitions": PoolRealArray( 1 ),
+"values": [ {
+"args": [  ],
+"method": "hide_weapon"
+} ]
+}
+
+[node name="Rifle_B" type="Spatial"]
+script = ExtResource( 1 )
+weapon_name = "Rifle_B"
+weapon_image = ExtResource( 3 )
+weapon_pickup = ExtResource( 4 )
+ammo_in_mag = 30
+extra_ammo = 90
+damage = 20
+ammo_type = "ammo_rifle"
+sound = "rifle_b"
+spread = 0.01
+fire_rate = 5.0
+equip_pos = Vector3( 0.32, -0.22, -0.55 )
+impact_effect = ExtResource( 2 )
+muzzle_flash_path = NodePath("Root/Anchor/Body/MuzzleFlash")
+equip_speed = 1.5
+unequip_speed = 1.5
+reload_speed = 1.0
+ads_pos = Vector3( 0.0, -0.15, -0.32 )
+
+[node name="Root" type="Spatial" parent="."]
+
+[node name="Anchor" type="Spatial" parent="Root"]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5 )
+
+[node name="Body" type="Spatial" parent="Root/Anchor"]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5 )
+
+[node name="Model" parent="Root/Anchor/Body" instance=ExtResource( 5 )]
+transform = Transform( -0.5, 0, 0, 0, 0.5, 0, 0, 0, -0.5, 0, 0, 0 )
+
+[node name="MuzzleFlash" parent="Root/Anchor/Body" instance=ExtResource( 2 )]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, -0.52 )
+layers = 2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+anims/Equip = SubResource( 1 )
+anims/Fire = SubResource( 2 )
+anims/Reload = SubResource( 3 )
+anims/Unequip = SubResource( 4 )
